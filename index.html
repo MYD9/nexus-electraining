@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子实训培训讲义</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #00ff88;
+    --danger: #ff3b3b;
+    --text: #e8eaf0;
+    --muted: #6b7a99;
+    --border: #1e2d45;
+    --card: #131e30;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* SLIDE CONTAINER */
+  .slide-wrapper {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; animation: slideIn 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .slide.exit { animation: slideOut 0.4s cubic-bezier(0.4,0,0.2,1); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(-40px); }
+  }
+
+  /* GRID BACKGROUND */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV BAR */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: rgba(10,14,26,0.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 18px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  .slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* MODULE MENU */
+  .menu-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 20px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+  .menu-btn:hover { background: rgba(0,212,255,0.1); }
+
+  .menu-panel {
+    position: fixed;
+    top: 52px; right: 0;
+    width: 280px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+    z-index: 200;
+    display: none;
+    max-height: calc(100vh - 52px);
+    overflow-y: auto;
+  }
+  .menu-panel.open { display: block; }
+
+  .menu-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    margin-bottom: 4px;
+  }
+  .menu-item:hover { background: var(--surface2); color: var(--text); border-left-color: var(--accent); }
+  .menu-item.active { background: rgba(0,212,255,0.08); color: var(--accent); border-left-color: var(--accent); }
+  .menu-item .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-right: 8px;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    flex: 1;
+    margin-top: 52px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== COVER SLIDE ===== */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 60px;
+    position: relative;
+  }
+
+  .cover-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  .cover-title {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  .cover-sub {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 600px;
+    line-height: 1.8;
+    margin-bottom: 48px;
+  }
+
+  .cover-modules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    max-width: 700px;
+    margin-bottom: 28px;
+  }
+
+  .cover-chip {
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cover-chip:hover { background: var(--accent); color: var(--bg); }
+
+  .usage-rules {
+    width: min(860px, 92vw);
+    text-align: left;
+    background: linear-gradient(135deg, rgba(255,59,59,0.12), rgba(255,107,53,0.1));
+    border: 1px solid rgba(255,107,53,0.45);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .usage-rules-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #ffd2c7;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    animation: rulesBlink 1.6s ease-in-out infinite;
+  }
+
+  .usage-rules ul {
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .usage-rules li {
+    color: #ffd7d7;
+    font-size: 15px;
+    line-height: 1.65;
+    animation: rulesBlink 1.6s ease-in-out infinite;
+  }
+
+  .usage-rules li::before {
+    content: '• ';
+    color: #ff9a7a;
+  }
+
+  @keyframes rulesBlink {
+    0%, 100% {
+      opacity: 1;
+      text-shadow: 0 0 0 rgba(255,154,122,0);
+    }
+    50% {
+      opacity: 0.65;
+      text-shadow: 0 0 10px rgba(255,154,122,0.35);
+    }
+  }
+
+  /* ===== MODULE SLIDES ===== */
+  .module-slide {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    width: 42%;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .module-header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--card), var(--surface2));
+    flex-shrink: 0;
+  }
+
+  .module-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .module-title {
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-weight: 700;
+    line-height: 1.3;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .module-goal {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .module-img-container {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .module-img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: opacity 0.3s;
+    display: block;
+  }
+  .module-img-container img:hover { opacity: 1; }
+
+  .img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(10,14,26,0.6) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .section {
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .point-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .point-list li {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 6px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #c8d0e0;
+    border-left: 3px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .point-list li:hover { border-left-color: var(--accent); }
+
+  .danger-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .danger-list li {
+    padding: 10px 14px;
+    background: rgba(255,59,59,0.08);
+    border-radius: 6px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #ffaaaa;
+    border-left: 3px solid var(--danger);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .danger-list li::before { content: '⚠'; font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+  .tip-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tip-list li {
+    padding: 10px 14px;
+    background: rgba(0,255,136,0.06);
+    border-radius: 6px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #a0f0cc;
+    border-left: 3px solid var(--accent3);
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .data-table th {
+    padding: 8px 10px;
+    text-align: left;
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 11px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(30,45,69,0.6);
+    color: #c0c8d8;
+    line-height: 1.5;
+  }
+  .data-table tr:hover td { background: rgba(0,212,255,0.03); }
+  .data-table .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .data-table .tag-red { background: rgba(255,59,59,0.1); color: #ff9090; }
+  .data-table .tag-green { background: rgba(0,255,136,0.1); color: var(--accent3); }
+  .data-table .tag-orange { background: rgba(255,107,53,0.1); color: var(--accent2); }
+
+  /* STEPS */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border-radius: 8px;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-content {
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #c0c8d8;
+    padding-top: 3px;
+  }
+
+  /* TAG ROW */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tag-item {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* CONNECTOR ILLUSTRATIONS */
+  .connector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .connector-card {
+    margin: 0;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .connector-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .connector-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    padding: 12px;
+    background: linear-gradient(180deg, #0f1728, #0b1220);
+    display: block;
+  }
+
+  .connector-card figcaption {
+    padding: 8px 10px;
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+    color: #b8c2d6;
+  }
+
+  .connector-card strong {
+    color: var(--accent);
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 0.8px;
+    font-size: 13px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed;
+    bottom: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s;
+    z-index: 200;
+  }
+
+  /* KEYBOARD HINT */
+  .kb-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(107,122,153,0.5);
+    z-index: 100;
+    pointer-events: none;
+    letter-spacing: 1px;
+  }
+
+  /* SCROLLBAR */
+  .right-panel::-webkit-scrollbar { width: 4px; }
+  .right-panel::-webkit-scrollbar-track { background: transparent; }
+  .right-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .module-slide { flex-direction: column; }
+    .left-panel { width: 100%; height: 200px; flex-shrink: 0; }
+    .module-img-container { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-title">⚡ ELEC TRAINING</div>
+  <div class="nav-controls">
+    <span class="slide-counter" id="counter">01 / 12</span>
+    <button class="nav-btn" onclick="prev()">← 上一页</button>
+    <button class="nav-btn" onclick="next()">下一页 →</button>
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- MENU PANEL -->
+<div class="menu-panel" id="menuPanel">
+  <div class="menu-item active" onclick="goTo(0)" data-idx="0"><span class="num">00</span>首页总览</div>
+  <div class="menu-item" onclick="goTo(1)" data-idx="1"><span class="num">01</span>学生电源使用</div>
+  <div class="menu-item" onclick="goTo(2)" data-idx="2"><span class="num">02</span>万用表使用</div>
+  <div class="menu-item" onclick="goTo(3)" data-idx="3"><span class="num">03</span>示波器使用</div>
+  <div class="menu-item" onclick="goTo(4)" data-idx="4"><span class="num">04</span>逻辑分析仪</div>
+  <div class="menu-item" onclick="goTo(5)" data-idx="5"><span class="num">05</span>贴片加热台</div>
+  <div class="menu-item" onclick="goTo(6)" data-idx="6"><span class="num">06</span>电烙铁使用</div>
+  <div class="menu-item" onclick="goTo(7)" data-idx="7"><span class="num">07</span>热风枪使用</div>
+  <div class="menu-item" onclick="goTo(8)" data-idx="8"><span class="num">08</span>航模充电器</div>
+  <div class="menu-item" onclick="goTo(9)" data-idx="9"><span class="num">09</span>USB转TTL模块</div>
+  <div class="menu-item" onclick="goTo(10)" data-idx="10"><span class="num">10</span>信号接收器</div>
+  <div class="menu-item" onclick="goTo(11)" data-idx="11"><span class="num">11</span>各种接头科普</div>
+</div>
+
+<!-- SLIDES -->
+<div class="slide-wrapper">
+
+  <!-- SLIDE 0: COVER -->
+  <div class="slide active" id="slide-0">
+    <div class="content" style="display:flex;align-items:center;justify-content:center;">
+      <div class="cover">
+        <div class="cover-label">Electronics Training Handbook · 2026</div>
+        <div class="cover-title">电子实训<br>培训讲义</div>
+        <div class="cover-sub">涵盖常用电子仪器设备的安全操作规范、<br>实操技巧与注意事项，适合新学员快速上手。</div>
+        <div class="cover-modules">
+          <span class="cover-chip" onclick="goTo(1)">学生电源</span>
+          <span class="cover-chip" onclick="goTo(2)">万用表</span>
+          <span class="cover-chip" onclick="goTo(3)">示波器</span>
+          <span class="cover-chip" onclick="goTo(4)">逻辑分析仪</span>
+          <span class="cover-chip" onclick="goTo(5)">贴片加热台</span>
+          <span class="cover-chip" onclick="goTo(6)">电烙铁</span>
+          <span class="cover-chip" onclick="goTo(7)">热风枪</span>
+          <span class="cover-chip" onclick="goTo(8)">航模充电器</span>
+          <span class="cover-chip" onclick="goTo(9)">USB转TTL</span>
+          <span class="cover-chip" onclick="goTo(10)">信号接收器</span>
+          <span class="cover-chip" onclick="goTo(11)">各种接头</span>
+        </div>
+        <div class="usage-rules">
+          <div class="usage-rules-title">实验室设备使用规范</div>
+          <ul>
+            <li>所有设备使用完毕后，必须恢复原位并整理好线材。</li>
+            <li>不得将任何实验设备私自外带离开实验场地。</li>
+            <li>设备使用后请及时清洁工位，保持实验区卫生整洁。</li>
+            <li>违反以上规范者，按照团队管理手册相关条款处理。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: 学生电源 -->
+  <div class="slide" id="slide-1">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 01 · POWER SUPPLY</div>
+            <div class="module-title">学生电源使用<br>方法及注意事项</div>
+            <div class="module-goal">掌握可调直流电源的安全操作，理解限流保护功能，学会在恒压与恒流模式间切换。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/dc-power-supply.png" alt="DC Power Supply" onerror="fallbackImage(this, 'dc-power-supply')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">核心概念</div>
+            <div class="tag-row">
+              <span class="tag-item">恒压模式 CV</span>
+              <span class="tag-item">恒流模式 CC</span>
+              <span class="tag-item">限流保护</span>
+            </div>
+            <ul class="point-list">
+              <li>🔵 <strong>CV（恒压）</strong>：输出电压固定，电流随负载变化，常规使用模式</li>
+              <li>🟡 <strong>CC（恒流）</strong>：当电流达到设定值时自动限流，保护电路和元件</li>
+              <li>📊 两者自动切换：负载过大时从CV切换至CC，面板指示灯变化提示</li>
+            </ul>
+          </div>
+          <div class="section">
+            <div class="section-title">实操练习</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">开机前先将电压和限流值设为较小值（电压3V，限流0.5A）</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">连接负载，调节电压旋钮观察输出变化，注意CV指示灯</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">短路实验：调低限流至0.2A，用导线短接输出观察CC切换</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">为小型电路（LED、传感器模块）安全供电练习</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线</div>
+            <ul class="danger-list">
+              <li>必须先设置限流值，再接负载——绝不能反过来操作！</li>
+              <li>严禁正负极直接短路（未设限流时可能烧毁电源）</li>
+              <li>接线时确认极性（红色正极 + / 黑色负极 -）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: 万用表 -->
+  <div class="slide" id="slide-2">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 02 · MULTIMETER</div>
+            <div class="module-title">万用表使用<br>方法及注意事项</div>
+            <div class="module-goal">熟练进行电压、电流、电阻、通断及二极管的多种测量，养成安全换挡习惯。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/multimeter.png" alt="Multimeter" onerror="fallbackImage(this, 'multimeter')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">测量功能总览</div>
+            <table class="data-table">
+              <thead><tr><th>功能</th><th>接法</th><th>关键注意</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">直流电压 DCV</span></td><td>并联于被测点两端</td><td>选择合适量程</td></tr>
+                <tr><td><span class="tag">交流电压 ACV</span></td><td>并联于被测点两端</td><td>220V请格外小心</td></tr>
+                <tr><td><span class="tag tag-orange">电流 A</span></td><td>必须串联，换孔插线</td><td>严禁并联测电流</td></tr>
+                <tr><td><span class="tag tag-green">电阻 Ω</span></td><td>断电后测量</td><td>禁止带电测电阻</td></tr>
+                <tr><td><span class="tag tag-green">通断 ≋</span></td><td>并联，发声=通路</td><td>断电状态下使用</td></tr>
+                <tr><td><span class="tag">二极管 ⊳|</span></td><td>红笔接正极</td><td>正向约0.6V为硅管</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">实操步骤</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">电压测量：选DCV档 → 红笔接高电位，黑笔接低电位 → 读数</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">电流测量：将红笔换至电流孔（A孔）→ 串联接入电路 → 读数</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">通断测试（蜂鸣档）：探针接线两端，听声音判断通断</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">二极管判断极性：红笔接一端，有读数（0.5-0.7V）则该端为正极</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线</div>
+            <ul class="danger-list">
+              <li>严禁用电压档测电流、电阻档测电压——会烧毁万用表！</li>
+              <li>测电流必须换孔插线，并改为串联接法</li>
+              <li>测量高压前确认量程足够大，从高量程往低调</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: 示波器 -->
+  <div class="slide" id="slide-3">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 03 · OSCILLOSCOPE</div>
+            <div class="module-title">示波器使用<br>方法及注意事项</div>
+            <div class="module-goal">能正确使用示波器观察波形，测量信号的频率、幅值、占空比等关键参数。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/oscilloscope.png" alt="Oscilloscope" onerror="fallbackImage(this, 'oscilloscope')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">核心参数说明</div>
+            <ul class="point-list">
+              <li>📏 <strong>TIME/DIV（时基）</strong>：控制X轴时间缩放，决定波形"宽窄"</li>
+              <li>📏 <strong>VOLT/DIV（垂直档位）</strong>：控制Y轴电压缩放，决定波形"高低"</li>
+              <li>🎯 <strong>触发（TRIGGER）</strong>：稳定波形的关键，设置触发电平与边沿方向</li>
+              <li>📊 <strong>探头衰减系数</strong>：×1 直接测量，×10 衰减适合高压信号</li>
+            </ul>
+          </div>
+          <div class="section">
+            <div class="section-title">实操练习</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">探头校准：探头接校准端，调整补偿电容至方波顶部平直</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">观察直流信号：接3.3V电源，调整时基与电压档，观察水平线</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">观察方波/PWM：接信号发生器输出，调节触发使波形稳定</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">使用MEASURE功能自动测量频率、周期、峰峰值、占空比</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线</div>
+            <ul class="danger-list">
+              <li>探头地线（鳄鱼夹）只能接GND，严禁接到高电位！</li>
+              <li>禁止用普通探头直接测量220V市电，必须使用高压探头</li>
+              <li>不要带电插拔探头BNC接头，防止静电损伤输入端</li>
+            </ul>
+          </div>
+          <div class="section">
+            <div class="section-title">💡 测量技巧</div>
+            <ul class="tip-list">
+              <li>AUTO键一键自动设置，快速获得稳定波形</li>
+              <li>PWM占空比：HIGH时间 ÷ 总周期 × 100%</li>
+              <li>信号杂乱时，先检查触发设置和接地是否可靠</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: 逻辑分析仪 -->
+  <div class="slide" id="slide-4">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 04 · LOGIC ANALYZER</div>
+            <div class="module-title">逻辑分析仪<br>使用方法</div>
+            <div class="module-goal">学会使用逻辑分析仪抓取和分析数字信号，快速定位通信协议问题。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/logic-analyzer.png" alt="Logic Analyzer" onerror="fallbackImage(this, 'logic-analyzer')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">与示波器的区别</div>
+            <table class="data-table">
+              <thead><tr><th>对比项</th><th>示波器</th><th>逻辑分析仪</th></tr></thead>
+              <tbody>
+                <tr><td>信号类型</td><td>模拟波形（连续）</td><td><span class="tag tag-green">数字 0/1 时序</span></td></tr>
+                <tr><td>通道数</td><td>2-4 通道为主</td><td><span class="tag tag-green">8-32+ 通道</span></td></tr>
+                <tr><td>擅长</td><td>电压幅值/频率测量</td><td>协议解码/时序分析</td></tr>
+                <tr><td>协议分析</td><td>❌</td><td><span class="tag tag-green">I2C/SPI/UART/PWM</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">常用连接方式</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">将GND夹接到目标电路的GND（共地必须最先完成）</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">各通道探针按信号类型分配（CH0=CLK, CH1=DATA等）</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">打开PulseView/Saleae软件，设置采样率（至少信号频率的5-10倍）</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">添加协议解析器（Decoder），选择I2C/SPI/UART，自动解码数据</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 注意事项</div>
+            <ul class="danger-list">
+              <li>输入电压通常最高3.3V，<strong>不要直接接5V信号</strong>（需分压或选用5V兼容型号）</li>
+              <li>GND必须共地，否则信号无参考，波形完全错误</li>
+              <li>采样率不足会导致信号丢失或解码错误</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: 贴片加热台 -->
+  <div class="slide" id="slide-5">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 05 · HEATING PLATE</div>
+            <div class="module-title">贴片加热台<br>使用方法及注意事项</div>
+            <div class="module-goal">掌握贴片元件的预热、拆焊与再焊接操作，理解低温锡（138°C）与中温锡（183°C）应用，避免局部过热损坏元件。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/pcb-heating-plate.png" alt="PCB Heating Plate" onerror="fallbackImage(this, 'pcb-heating-plate')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">温度参数参考</div>
+            <table class="data-table">
+              <thead><tr><th>阶段</th><th>推荐温度</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>低温锡工艺（138°C）</td><td><span class="tag tag-green">加热台 150–180 °C</span></td><td>适合怕热器件返修，先低温预热再局部补风</td></tr>
+                <tr><td>中温锡工艺（183°C）</td><td><span class="tag">加热台 180–210 °C</span></td><td>兼顾润湿与安全，适合常规拆焊与补焊教学</td></tr>
+                <tr><td>预热</td><td><span class="tag">180–200 °C</span></td><td>均匀加热PCB，激活助焊剂</td></tr>
+                <tr><td>焊接（无铅）</td><td><span class="tag tag-orange">220–260 °C</span></td><td>配合热风枪使用</td></tr>
+                <tr><td>拆焊大芯片</td><td><span class="tag tag-orange">230–250 °C</span></td><td>QFN/SOP/TQFP</td></tr>
+                <tr><td>空烧上限</td><td><span class="tag tag-red">≤ 250 °C</span></td><td>无PCB时严禁超过</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">低温锡与中温锡讲解</div>
+            <ul class="point-list">
+              <li>🧪 <strong>低温锡（138°C）</strong>：熔点低、热冲击小，适合排线座、塑料连接器附近和易受热损伤器件；但机械强度偏弱，不建议用于高振动主承力焊点。</li>
+              <li>⚙️ <strong>中温锡（183°C）</strong>：传统锡铅体系常见熔点，润湿性好、操作窗口宽，适合教学中的常规返修、补焊与拆焊训练。</li>
+              <li>📌 课堂建议：先用138°C低温锡做“保护性拆焊演示”，再用183°C中温锡做“标准焊点成形对比”，让学员直观看到熔化速度与焊点强度差异。</li>
+            </ul>
+          </div>
+          <div class="section">
+            <div class="section-title">实操步骤</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">正确放置PCB（元件面朝上），确保平稳不倾斜</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">设置预热温度180°C，等待温升至目标温度（约2-3分钟）</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">低温锡演示：将台温设至150-180°C，观察138°C锡丝快速熔化并完成易损器件拆焊</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">中温锡演示：将台温设至180-210°C，使用183°C锡丝完成常规补焊并对比焊点成形</div></div>
+              <div class="step-item"><div class="step-num">5</div><div class="step-content">加热台 + 热风枪联合拆焊大封装芯片（画圈法加热），并进行植锡练习</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线</div>
+            <ul class="danger-list">
+              <li>加热台表面高温，<strong>严禁直接用手触摸</strong>台面及PCB！</li>
+              <li>使用完毕必须等温度降至100°C以下再收纳</li>
+              <li>加热台要放在耐高温桌面或防火板上，远离易燃物</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: 电烙铁 -->
+  <div class="slide" id="slide-6">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 06 · SOLDERING IRON</div>
+            <div class="module-title">电烙铁使用<br>技巧及注意事项</div>
+            <div class="module-goal">掌握电烙铁正确使用方法，能独立完成基础焊接，养成安全焊接习惯。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/soldering-iron.png" alt="Soldering Iron" onerror="fallbackImage(this, 'soldering-iron')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">推荐焊接温度</div>
+            <table class="data-table">
+              <thead><tr><th>应用场景</th><th>推荐温度</th><th>备注</th></tr></thead>
+              <tbody>
+                <tr><td>普通插件元件</td><td><span class="tag">320–350 °C</span></td><td>电阻、电容、排针</td></tr>
+                <tr><td>贴片元件</td><td><span class="tag tag-orange">340–380 °C</span></td><td>0603/0805封装</td></tr>
+                <tr><td>无铅焊锡</td><td><span class="tag tag-orange">+20 °C</span></td><td>在上述基础上提高</td></tr>
+                <tr><td>粗线/大焊盘</td><td><span class="tag tag-red">380–420 °C</span></td><td>散热快，需更高温</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">焊接手法</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content"><strong>清洁上锡</strong>：海绵擦去氧化层，重新挂上光亮焊锡层</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content"><strong>点焊法</strong>：烙铁加热焊盘2秒 → 送焊锡 → 移开锡 → 移开烙铁</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content"><strong>拖焊法</strong>：用于排针/排线，烙铁头带少量锡沿引脚拖过</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">检查焊点：光亮、圆润、填满焊盘为合格；发黑/尖锐为虚焊</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线</div>
+            <ul class="danger-list">
+              <li>不使用时必须放专用支架，<strong>绝不能放在桌面上！</strong></li>
+              <li>电源线不要经过烙铁头上方，防止高温烫断绝缘层</li>
+              <li>长时间不用（超10分钟）建议关闭电源，防止干烧</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: 热风枪 -->
+  <div class="slide" id="slide-7">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 07 · HOT AIR GUN</div>
+            <div class="module-title">热风枪使用<br>技巧及注意事项</div>
+            <div class="module-goal">掌握热风枪基本操作，能安全拆焊贴片元件，了解温度与风量的配合原则。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/hot-air-rework-station.png" alt="Hot Air Rework Station" onerror="fallbackImage(this, 'hot-air-rework-station')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">温度与风量参考</div>
+            <table class="data-table">
+              <thead><tr><th>应用场景</th><th>温度</th><th>风量</th></tr></thead>
+              <tbody>
+                <tr><td>拆0603/0805小元件</td><td><span class="tag">340–360 °C</span></td><td>20–30%</td></tr>
+                <tr><td>拆SOP/QFN芯片</td><td><span class="tag tag-orange">370–390 °C</span></td><td>35–45%</td></tr>
+                <tr><td>拆TQFP大芯片</td><td><span class="tag tag-orange">380–400 °C</span></td><td>40–50%</td></tr>
+                <tr><td>热缩管收缩</td><td><span class="tag">200–250 °C</span></td><td>30–40%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">拆焊手法</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">握持：像握笔一样，出风口与PCB距离保持1-2cm</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">画圈加热法：围绕芯片周边持续匀速移动，均匀加热</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">镊子等待时机：感觉焊锡液化（芯片轻微晃动）时用镊子轻取</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">清洁焊盘：取下后用烙铁+吸锡器清理残锡，为再焊做准备</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线</div>
+            <ul class="danger-list">
+              <li>使用完必须等降温至100°C以下才能收纳，不能强行关机</li>
+              <li>绝不能对着人体、衣服或易燃物品吹热风</li>
+              <li>长时间使用建议戴隔热手套，防止热风枪机身烫手</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: 航模充电器 -->
+  <div class="slide" id="slide-8">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 08 · LIPO CHARGER</div>
+            <div class="module-title">航模充电器<br>使用方法及注意事项</div>
+            <div class="module-goal">安全正确地给LiPo等电池充电，掌握平衡充电原理，预防电池起火爆炸。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/lipo-balance-charger.png" alt="LiPo Balance Charger" onerror="fallbackImage(this, 'lipo-balance-charger')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">常见电池类型</div>
+            <table class="data-table">
+              <thead><tr><th>类型</th><th>单节满电</th><th>常见应用</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">LiPo</span></td><td>4.20 V</td><td>航模、FPV无人机（最常见）</td></tr>
+                <tr><td><span class="tag">LiHV</span></td><td>4.35 V</td><td>高性能竞速无人机</td></tr>
+                <tr><td><span class="tag tag-green">LiFe</span></td><td>3.60 V</td><td>接收机、安全要求高场合</td></tr>
+                <tr><td><span class="tag tag-orange">NiMH</span></td><td>1.42 V</td><td>老式遥控车</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">充电操作步骤</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">正确连接：先接<strong>平衡线</strong>（小口），再接主放电线（大口）</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">选择充电模式：Balance Charge（平衡充电），设置电芯数（如4S）</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">设置充电电流：不超过1C，如2200mAh电池设置≤2.2A</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">确认参数后开始充电，全程有人看管，充完自动停止</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 安全红线（极其重要！）</div>
+            <ul class="danger-list">
+              <li>必须使用<strong>平衡充电模式</strong>，绝不能只充主线！</li>
+              <li>充电时必须有人在场，<strong>绝不能无人看管或睡觉时充电</strong></li>
+              <li>充电器和电池要放在<strong>防火充电袋</strong>内</li>
+              <li>发现电池鼓包、异常发热、冒烟，立即停止并远离至安全区域</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: USB转TTL -->
+  <div class="slide" id="slide-9">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 09 · USB TO TTL</div>
+            <div class="module-title">USB转TTL模块<br>使用方法</div>
+            <div class="module-goal">能正确连接ESP32/ESP8266/STM32进行串口通信和固件烧录，掌握电平匹配原则。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/usb-ttl-module.png" alt="USB TTL Module" onerror="fallbackImage(this, 'usb-ttl-module')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">常见芯片对比</div>
+            <table class="data-table">
+              <thead><tr><th>芯片型号</th><th>电平支持</th><th>稳定性</th><th>特点</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">CH340G</span></td><td>3.3V/5V</td><td>★★★☆</td><td>价格低，国产主流</td></tr>
+                <tr><td><span class="tag tag-green">CP2102</span></td><td>3.3V/5V</td><td>★★★★</td><td>Silicon Labs，稳定</td></tr>
+                <tr><td><span class="tag tag-orange">FT232</span></td><td>1.8-5V</td><td>★★★★★</td><td>FTDI，最稳定，价贵</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">接线规则（重要！）</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">TX</div><div class="step-content">模块TX → 目标设备RX（发 → 收，交叉连接）</div></div>
+              <div class="step-item"><div class="step-num">RX</div><div class="step-content">模块RX → 目标设备TX（收 → 发，交叉连接）</div></div>
+              <div class="step-item"><div class="step-num">GND</div><div class="step-content">必须与目标设备共地（最重要，不接则通信失败）</div></div>
+              <div class="step-item"><div class="step-num">VCC</div><div class="step-content">确认目标设备电压（3.3V还是5V），选择对应输出</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">🚨 注意事项</div>
+            <ul class="danger-list">
+              <li>严禁将5V TTL信号接入3.3V设备（会直接烧毁GPIO）</li>
+              <li>GND必须共地，否则串口数据全部乱码</li>
+              <li>上位机推荐 VOFA+ 或 SSCOM，波特率需匹配设备设置</li>
+            </ul>
+          </div>
+          <div class="section">
+            <div class="section-title">💡 常见接线错误排查</div>
+            <ul class="tip-list">
+              <li>无法连接：检查TX/RX是否接反（交叉连接）</li>
+              <li>乱码：检查波特率是否匹配，检查GND是否接好</li>
+              <li>烧录失败：ESP32需要按住BOOT键再上电进入下载模式</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: 信号接收器 -->
+  <div class="slide" id="slide-10">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 10 · RC RECEIVER</div>
+            <div class="module-title">信号接收器<br>使用方法</div>
+            <div class="module-goal">掌握航模接收器与遥控器的绑定流程，理解各类信号输出协议与通道映射。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/rc-receiver.png" alt="RC Receiver" onerror="fallbackImage(this, 'rc-receiver')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">常见信号协议对比</div>
+            <table class="data-table">
+              <thead><tr><th>协议</th><th>通道数</th><th>延迟</th><th>特点</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">PWM</span></td><td>1通道/线</td><td>普通</td><td>最简单，舵机直接用</td></tr>
+                <tr><td><span class="tag">PPM</span></td><td>8通道/线</td><td>普通</td><td>多通道单线，老式接收机</td></tr>
+                <tr><td><span class="tag tag-orange">SBUS</span><br></td><td>16通道</td><td>低</td><td>主流数字协议，需信号反相</td></tr>
+                <tr><td><span class="tag tag-green">CRSF/ELRS</span></td><td>16+通道</td><td>极低</td><td>新一代，抗干扰强，远距离</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="section">
+            <div class="section-title">绑定流程</div>
+            <div class="steps">
+              <div class="step-item"><div class="step-num">1</div><div class="step-content">接收机通电并进入绑定模式（通常按住BIND键上电，LED快闪）</div></div>
+              <div class="step-item"><div class="step-num">2</div><div class="step-content">遥控器进入绑定菜单（Bind），等待绑定完成（LED变常亮）</div></div>
+              <div class="step-item"><div class="step-num">3</div><div class="step-content">绑定成功后重启接收机，确认遥控器操作时通道有响应</div></div>
+              <div class="step-item"><div class="step-num">4</div><div class="step-content">配置Failsafe（失效保护）：设置失联时各通道的默认值（油门归零）</div></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">💡 通道映射参考 (Mode 2)</div>
+            <ul class="tip-list">
+              <li>CH1 = 副翼 (Aileron) · CH2 = 升降 (Elevator)</li>
+              <li>CH3 = 油门 (Throttle) · CH4 = 方向 (Rudder)</li>
+              <li>SBUS与PWM转换：可用飞控或独立SBUS解码器输出PWM</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: 各种接头 -->
+  <div class="slide" id="slide-11">
+    <div class="content">
+      <div class="module-slide">
+        <div class="left-panel">
+          <div class="module-header">
+            <div class="module-num">MODULE 11 · CONNECTORS</div>
+            <div class="module-title">各种接头<br>科普与实操</div>
+            <div class="module-goal">认识电子制作中常用接头类型与适用场景，掌握压接、焊接和热缩管处理方法。</div>
+          </div>
+          <div class="module-img-container">
+            <img src="images/xt60-connectors.png" alt="XT60 Connectors" onerror="fallbackImage(this, 'xt60-connectors')">
+            <div class="img-overlay"></div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="section">
+            <div class="section-title">电源接头速查</div>
+            <table class="data-table">
+              <thead><tr><th>接头</th><th>推荐电流</th><th>推荐场景</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">XT30</span></td><td>30A</td><td>Whoop / 小型4S以下无人机</td></tr>
+                <tr><td><span class="tag tag-green">XT60 ⭐</span></td><td>60A</td><td>大多数航模，性价比最高</td></tr>
+                <tr><td><span class="tag tag-red">T型</span></td><td>100A+</td><td>⚠ 容易插反，谨慎使用</td></tr>
+                <tr><td><span class="tag">DC3.5</span></td><td>5-10A</td><td>小型直流供电设备</td></tr>
+                <tr><td><span class="tag">DC5.5</span></td><td>10-20A</td><td>适配器、路由器、LED灯带</td></tr>
+              </tbody>
+            </table>
+            <div class="connector-grid">
+              <figure class="connector-card">
+                <img src="images/connectors/xt30.png" alt="XT30 示意图" onerror="fallbackAsset(this, 'images/connectors/xt30')">
+                <figcaption><strong>XT30</strong><span>轻量方案，常见于小型机架</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/xt60.png" alt="XT60 示意图" onerror="fallbackAsset(this, 'images/connectors/xt60')">
+                <figcaption><strong>XT60</strong><span>通用主力，课堂推荐默认选型</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/tplug.png" alt="T 型接头示意图" onerror="fallbackAsset(this, 'images/connectors/tplug')">
+                <figcaption><strong>T-Plug</strong><span>老设备常见，注意极性风险</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/dc35.png" alt="DC3.5 示意图" onerror="fallbackAsset(this, 'images/connectors/dc35')">
+                <figcaption><strong>DC3.5</strong><span>低功率设备常见，抗振较弱</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/dc55.png" alt="DC5.5 示意图" onerror="fallbackAsset(this, 'images/connectors/dc55')">
+                <figcaption><strong>DC5.5</strong><span>适配器生态广，但抗振能力一般</span></figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">信号接头速查</div>
+            <table class="data-table">
+              <thead><tr><th>接头</th><th>间距</th><th>适用</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">杜邦线</span></td><td>2.54mm</td><td>调试、面包板临时连接</td></tr>
+                <tr><td><span class="tag tag-green">XH2.54</span></td><td>2.54mm</td><td>飞控/接收机（带锁扣，推荐）</td></tr>
+                <tr><td><span class="tag">JST</span></td><td>2.54mm</td><td>平衡线与常规线束体系</td></tr>
+                <tr><td><span class="tag">GH1.25</span></td><td>1.25mm</td><td>高端FPV、数字图传</td></tr>
+                <tr><td><span class="tag">SH1.0</span></td><td>1.0mm</td><td>超轻量微型机与紧凑设备</td></tr>
+              </tbody>
+            </table>
+            <div class="connector-grid">
+              <figure class="connector-card">
+                <img src="images/connectors/dupont.png" alt="杜邦线示意图" onerror="fallbackAsset(this, 'images/connectors/dupont')">
+                <figcaption><strong>杜邦线</strong><span>开发调试高频使用，适合临时搭线</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/xh254.png" alt="XH2.54 示意图" onerror="fallbackAsset(this, 'images/connectors/xh254')">
+                <figcaption><strong>XH2.54</strong><span>有锁扣，抗振动优于杜邦线</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/jst.png" alt="JST 示意图" onerror="fallbackAsset(this, 'images/connectors/jst')">
+                <figcaption><strong>JST</strong><span>家族型号多，选型需看键位</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/gh125.png" alt="GH1.25 示意图" onerror="fallbackAsset(this, 'images/connectors/gh125')">
+                <figcaption><strong>GH1.25</strong><span>更小更轻，压接工艺要求更高</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/sh10.png" alt="SH1.0 示意图" onerror="fallbackAsset(this, 'images/connectors/sh10')">
+                <figcaption><strong>SH1.0</strong><span>超小间距，压接难度最高</span></figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">射频接头速查</div>
+            <table class="data-table">
+              <thead><tr><th>接头</th><th>特点</th><th>应用</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">SMA</span></td><td>标准螺纹，机械强度高</td><td>外置天线与测试设备</td></tr>
+                <tr><td><span class="tag">RP-SMA</span></td><td>反极性，防错插</td><td>大多数FPV图传、路由器天线</td></tr>
+                <tr><td><span class="tag">U.FL/IPEX</span></td><td>超小，≤30次插拔</td><td>机内天线引出</td></tr>
+                <tr><td><span class="tag tag-green">MMCX</span></td><td>卡扣，寿命更长</td><td>竞速无人机图传</td></tr>
+              </tbody>
+            </table>
+            <div class="connector-grid">
+              <figure class="connector-card">
+                <img src="images/connectors/sma.png" alt="SMA 示意图" onerror="fallbackAsset(this, 'images/connectors/sma')">
+                <figcaption><strong>SMA</strong><span>螺纹连接稳固，维修友好</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/rpsma.png" alt="RP-SMA 示意图" onerror="fallbackAsset(this, 'images/connectors/rpsma')">
+                <figcaption><strong>RP-SMA</strong><span>螺纹固定牢靠，室外设备常见</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/ufl.png" alt="U.FL 示意图" onerror="fallbackAsset(this, 'images/connectors/ufl')">
+                <figcaption><strong>U.FL / IPEX</strong><span>机内轻量连接，插拔寿命有限</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/mmcx.png" alt="MMCX 示意图" onerror="fallbackAsset(this, 'images/connectors/mmcx')">
+                <figcaption><strong>MMCX</strong><span>卡扣快拆，维护体验更好</span></figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">电脑接口速查</div>
+            <table class="data-table">
+              <thead><tr><th>接口</th><th>用途</th><th>备注</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag">USB-A</span></td><td>传统 USB 设备</td><td>最常见，方向单一</td></tr>
+                <tr><td><span class="tag tag-green">USB-C</span></td><td>数据/充电/视频</td><td>正反插，功能最全</td></tr>
+                <tr><td><span class="tag">USB-B</span></td><td>打印机与老外设</td><td>体积大，逐步减少</td></tr>
+                <tr><td><span class="tag">Micro USB</span></td><td>旧款开发板与设备</td><td>易磨损，正被替代</td></tr>
+                <tr><td><span class="tag tag-orange">HDMI</span></td><td>视频/音频输出</td><td>电视与投屏常用</td></tr>
+                <tr><td><span class="tag">DP</span></td><td>高分辨率显示输出</td><td>高刷与多屏优势明显</td></tr>
+                <tr><td><span class="tag">RJ45</span></td><td>有线网络</td><td>抗干扰强，稳定低延迟</td></tr>
+                <tr><td><span class="tag">3.5mm</span></td><td>耳机/麦克风</td><td>注意 CTIA/OMTP 标准差异</td></tr>
+              </tbody>
+            </table>
+            <div class="connector-grid">
+              <figure class="connector-card">
+                <img src="images/connectors/usba.png" alt="USB-A 示意图" onerror="fallbackAsset(this, 'images/connectors/usba')">
+                <figcaption><strong>USB-A</strong><span>传统 USB 母口/公口形态</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/usbc.png" alt="USB-C 示意图" onerror="fallbackAsset(this, 'images/connectors/usbc')">
+                <figcaption><strong>USB-C</strong><span>统一接口趋势，支持扩展协议</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/usbb.png" alt="USB-B 示意图" onerror="fallbackAsset(this, 'images/connectors/usbb')">
+                <figcaption><strong>USB-B</strong><span>打印机与工控设备仍在使用</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/microusb.png" alt="Micro USB 示意图" onerror="fallbackAsset(this, 'images/connectors/microusb')">
+                <figcaption><strong>Micro USB</strong><span>旧设备存量大，维护常见</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/hdmi.png" alt="HDMI 示意图" onerror="fallbackAsset(this, 'images/connectors/hdmi')">
+                <figcaption><strong>HDMI</strong><span>课堂投屏与显示器连接常用</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/dp.png" alt="DisplayPort 示意图" onerror="fallbackAsset(this, 'images/connectors/dp')">
+                <figcaption><strong>DisplayPort</strong><span>高分辨率高刷新率方案</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/rj45.png" alt="RJ45 示意图" onerror="fallbackAsset(this, 'images/connectors/rj45')">
+                <figcaption><strong>RJ45</strong><span>千兆/万兆网络布线核心接口</span></figcaption>
+              </figure>
+              <figure class="connector-card">
+                <img src="images/connectors/audio35.png" alt="3.5mm 音频接口示意图" onerror="fallbackAsset(this, 'images/connectors/audio35')">
+                <figcaption><strong>3.5mm</strong><span>耳机麦克风组合接口</span></figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">接头选型补充</div>
+            <ul class="point-list">
+              <li>电源接头优先看持续电流与插拔温升：课堂实操以 XT60 为基准型号。</li>
+              <li>信号接头优先看锁扣可靠性与线束空间：长期安装优先 XH2.54 / GH1.25。</li>
+              <li>射频接头优先看机械固定与维护频率：频繁拆装优先 MMCX，固定部署优先 RP-SMA。</li>
+              <li>电脑接口优先看协议能力与线材质量：视频优先 DP/HDMI，综合扩展优先 USB-C。</li>
+            </ul>
+          </div>
+          <div class="section">
+            <div class="section-title">💡 选型原则</div>
+            <ul class="tip-list">
+              <li>综合考量：电流承载 · 空间大小 · 插拔寿命 · 可靠性 · 成本</li>
+              <li>推荐组合：电源XT60 + 信号XH2.54 + 天线RP-SMA</li>
+              <li>压接优于焊接：更可靠、抗振动，需专用压线钳</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end slide-wrapper -->
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar" style="width:8.33%"></div>
+
+<!-- KB HINT -->
+<div class="kb-hint">← → 方向键翻页 · ESC 返回目录</div>
+
+<script>
+  let current = 0;
+  const total = 12;
+  let menuOpen = false;
+
+  function fallbackAsset(img, basePath) {
+    const fallbackExts = ["jpg", "jpeg", "webp", "svg"];
+    const nextIndex = Number(img.dataset.fallbackIndex || "0");
+
+    if (nextIndex >= fallbackExts.length) {
+      img.onerror = null;
+      return;
+    }
+
+    img.dataset.fallbackIndex = String(nextIndex + 1);
+    img.src = `${basePath}.${fallbackExts[nextIndex]}`;
+  }
+
+  function fallbackImage(img, imageName) {
+    fallbackAsset(img, `images/${imageName}`);
+  }
+
+  function updateUI() {
+    // slides
+    document.querySelectorAll('.slide').forEach((s,i) => {
+      s.classList.toggle('active', i === current);
+    });
+    // counter
+    document.getElementById('counter').textContent =
+      String(current+1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+    // progress
+    document.getElementById('progressBar').style.width = ((current+1)/total*100) + '%';
+    // menu items
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.classList.toggle('active', parseInt(item.dataset.idx) === current);
+    });
+  }
+
+  function next() {
+    if(current < total-1) { current++; updateUI(); }
+  }
+  function prev() {
+    if(current > 0) { current--; updateUI(); }
+  }
+  function goTo(idx) {
+    current = idx; updateUI(); closeMenu();
+  }
+  function toggleMenu() {
+    menuOpen = !menuOpen;
+    document.getElementById('menuPanel').classList.toggle('open', menuOpen);
+  }
+  function closeMenu() {
+    menuOpen = false;
+    document.getElementById('menuPanel').classList.remove('open');
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); next(); }
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prev(); }
+    if(e.key === 'Escape') { if(menuOpen) closeMenu(); else goTo(0); }
+  });
+
+  // Touch swipe
+  let touchX = 0;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 60) { dx < 0 ? next() : prev(); }
+  });
+
+  // Close menu on outside click
+  document.addEventListener('click', e => {
+    if(menuOpen && !e.target.closest('#menuPanel') && !e.target.closest('.menu-btn')) closeMenu();
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
